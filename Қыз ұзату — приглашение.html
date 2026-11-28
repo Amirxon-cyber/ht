@@ -727,6 +727,48 @@
       }, { threshold: 0.12 });
       items.forEach(function (el) { io.observe(el); });
     })();
+
+    const song = new Audio("амир.mp3");
+    song.preload = "auto";
+
+    const startTime = 70;
+    let firstPlay = true;
+
+    const seekToStart = () => {
+      try {
+        song.currentTime = startTime;
+      } catch (e) { }
+    };
+
+    song.addEventListener("loadedmetadata", seekToStart);
+
+    song.addEventListener("playing", () => {
+      if (firstPlay) {
+        firstPlay = false;
+        if (song.currentTime < startTime - 1) {
+          seekToStart();
+        }
+      }
+    });
+
+    song.addEventListener("ended", () => {
+      seekToStart();
+      song.play();
+    });
+
+    const start = () => {
+      seekToStart();
+      song.play();
+      document.removeEventListener("click", start);
+      document.removeEventListener("touchstart", start);
+      document.removeEventListener("keydown", start);
+    };
+
+    song.play().catch(() => {
+      document.addEventListener("click", start);
+      document.addEventListener("touchstart", start);
+      document.addEventListener("keydown", start);
+    });
   </script>
 </body>
 
